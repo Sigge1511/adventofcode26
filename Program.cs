@@ -1,39 +1,52 @@
 ﻿using System.Text.Json;
 
 
+// Part 1
+string jsonString = File.ReadAllText("inputday2.json");
 
-string jsonString = File.ReadAllText("inputday1.json");
-List<int> inputIdList = JsonSerializer.Deserialize<List<int>>(jsonString);
+string map = "roygbv"; //The map of colors in order (red, orange, yellow, green, blue, violet)
+int position = 0; //The current position on the map (starting at red)
+long steps = 0; //The total number of steps taken so far
 
-
-//Part 1 Finding the three most repeated IDs and multiplying them together
-var repeated = inputIdList
-    .GroupBy(x => x) // groups IDs by value
-    .Where(g => g.Count() > 1) // Checks if the group has more than one occurance (i.e., repeats)
-    .Select(g => new { Value = g.Key, Count = g.Count() }) //Seperates the value and the count of repeats the group
-    .OrderByDescending(x => x.Count) // Orders the list by the count of repeats
-    .ToList();
-var multiplied = 1;
-foreach (var id in repeated.Take(3))
+foreach (char color in jsonString) //Iterates through each character in the JSON string
 {
-    multiplied = multiplied * id.Value;
-    Console.WriteLine(multiplied);
+    if (!map.Contains(color)) continue; //Skips any character that is not a color on the map
+
+    do // Taking steps on the map until it finds the correct color for the current assignment
+    {
+        position++;
+        if (position == 6) position = 0; //Wraps around to the beginning of the map if it goes past the last color
+        steps++;
+    }
+    while (map[position] != color); //Keeps moving until it finds the correct color
 }
-//***************************************************************************
+Console.WriteLine($"Total steps taken: {steps}");
 
-//Part 2 Finding the three least repeated IDs and multiplying them together
-//This time I removed the requirement for the group to have more than one occurance,
-//as we want to include IDs that only appear once in the list.
-var leastRepeated = inputIdList
-    .GroupBy(x => x) // groups IDs by value
-    .Select(g => new { Value = g.Key, Count = g.Count() }) //Seperates the value and the count of repeats the group
-    .OrderBy(x => x.Count) // Orders the list by the count of repeats
-    .ToList();
+//**********************************************************************************************
+// Part 2
 
-var leastMultiplied = 1;
-foreach (var id in leastRepeated.Take(3))
+string sortedProgramme = "";
+
+foreach (char color in "rvbgyo")
+{ 
+    int number = jsonString.Count(c => c == color); //Counts how many times the current color appears
+                                                    //in the JSON string
+    sortedProgramme += new string(color, number);   //Appends the current color to the sorted programme
+                                                    //string as many times as it appears in the JSON string
+}
+
+position = 0; //Resets the position on the map to the beginning
+steps = 0; //Resets the total number of steps taken to 0
+
+foreach (char color in sortedProgramme) //Iterates through each character in the sorted programme string
 {
-    leastMultiplied = leastMultiplied * id.Value;
-    Console.WriteLine(leastMultiplied);
+    do // Taking steps on the map until it finds the correct color for the current assignment
+    {
+        position++;
+        if (position == 6) position = 0; //Wraps around to the beginning of the map if it goes past the last color
+        steps++;
+    }
+    while (map[position] != color); //Keeps moving until it finds the correct color
 }
-//***************************************************************************
+Console.WriteLine($"Total steps taken in Part 2: {steps}");
+
